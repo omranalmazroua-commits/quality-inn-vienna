@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f5576c;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .joke-generator {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .joke-container {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .joke-container.loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .joke-text {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .joke-type {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+            transform: translateY(-3px);
+        }
+
+        .category-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--light-bg);
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 1rem;
+        }
+
+        .category-select:hover,
+        .category-select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #1565c0;
+        }
+
+        .error {
+            background: #ffebee;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            color: #c62828;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--light-bg);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .joke-generator {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .joke-text {
+                font-size: 1.1rem;
+            }
+
+            button {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="joke-generator">
+            <div class="header">
+                <h1>😂 Joke Generator</h1>
+                <p>Get random jokes to brighten your day!</p>
+            </div>
+
+            <select id="categorySelect" class="category-select">
+                <option value="">All Categories</option>
+                <option value="general">General</option>
+                <option value="programming">Programming</option>
+                <option value="knock-knock">Knock Knock</option>
+            </select>
+
+            <div class="joke-container" id="jokeContainer">
+                <p class="joke-text">Click the button below to get a random joke!</p>
+            </div>
+
+            <div class="info" id="infoBox" style="display: none;"></div>
+            <div class="error" id="errorBox" style="display: none;"></div>
+
+            <div class="buttons">
+                <button id="generateBtn" onclick="getJoke()">
+                    <i class="fas fa-laugh-beam"></i>
+                    Get Joke
+                </button>
+                <button class="btn-secondary" id="copyBtn" onclick="copyJoke()" style="display: none;">
+                    <i class="fas fa-copy"></i>
+                    Copy Joke
+                </button>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="jokeCount">0</div>
+                    <div class="stat-label">Jokes Loaded</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="timeDisplay">0s</div>
+                    <div class="stat-label">Load Time</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let jokesLoaded = 0;
+        let currentJoke = '';
+
+        // Get joke from API
+        async function getJoke() {
+            const categorySelect = document.getElementById('categorySelect');
+            const category = categorySelect.value;
+            const container = document.getElementById('jokeContainer');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const infoBox = document.getElementById('infoBox');
+            const errorBox = document.getElementById('errorBox');
+
+            // Hide messages
+            infoBox.style.display = 'none';
+            errorBox.style.display = 'none';
+
+            // Start loading
+            container.classList.add('loading');
+            generateBtn.disabled = true;
+            const startTime = performance.now();
+
+            try {
+                // Using Official Joke API (free, no authentication needed)
+                let apiUrl = 'https://official-joke-api.appspot.com/jokes';
+                
+                if (category) {
+                    apiUrl += `/${category}/random`;
+                } else {
+                    apiUrl += '/random';
+                }
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const endTime = performance.now();
+                const loadTime = ((endTime - startTime) / 1000).toFixed(2);
+
+                // Handle both single joke and array responses
+                const joke = Array.isArray(data) ? data[0] : data;
+
+                // Format the joke
+                if (joke.type === 'knock-knock') {
+                    currentJoke = `${joke.setup}\n${joke.delivery}`;
+                } else {
+                    currentJoke = `${joke.setup}\n\n${joke.punchline}`;
+                }
+
+                // Display the joke
+                container.innerHTML = `
+                    <div>
+                        <div class="joke-type">${joke.type.toUpperCase()}</div>
+                        <p class="joke-text">${currentJoke}</p>
+                    </div>
+                `;
+
+                // Update stats
+                jokesLoaded++;
+                document.getElementById('jokeCount').textContent = jokesLoaded;
+                document.getElementById('timeDisplay').textContent = loadTime + 's';
+
+                // Show copy button
+                copyBtn.style.display = 'flex';
+
+                // Show success message
+                infoBox.innerHTML = `✅ Successfully loaded joke from <strong>Official Joke API</strong>!`;
+                infoBox.style.display = 'block';
+
+            } catch (error) {
+                console.error('Error fetching joke:', error);
+                container.innerHTML = '<p class="joke-text">Failed to load joke. Please try again.</p>';
+                
+                errorBox.innerHTML = `❌ Error: ${error.message}. Please try again.`;
+                errorBox.style.display = 'block';
+
+            } finally {
+                container.classList.remove('loading');
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Copy joke to clipboard
+        function copyJoke() {
+            navigator.clipboard.writeText(currentJoke).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.innerHTML;
+                
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Load a joke when page loads
+        window.addEventListener('load', () => {
+            getJoke();
+        });
+
+        // Allow Enter key to get new joke
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                getJoke();
+            }
+        });
+    </script>
+</body>
+</html>
